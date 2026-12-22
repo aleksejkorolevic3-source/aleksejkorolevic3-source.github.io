@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Majestic RP: Калькулятор перекупа, свалка авто и цены маркетплейса</title>
-    <meta name="description" content="Удобный калькулятор перекупа для Majestic RP (GTA 5 RP): расчет прибыли с маркетплейса, цена сдачи авто на свалку (75% от госки), окупаемость бизнесов и таблица транспорта.">
+    <title>Majestic RP: Калькулятор перекупа, свалка 75%, цены FT и помощник игрока</title>
+    <meta name="description" content="Яркий калькулятор перекупа для Majestic RP (GTA 5 RP): расчет свалки авто (75% от госцены), прибыль на маркетплейсе, окупаемость бизнесов, база машин и умный помощник игрока.">
     <meta name="yandex-verification" content="449c7a7ffbfdc21b" />
     <!-- Yandex.Metrika counter -->
     <script type="text/javascript">
@@ -20,60 +20,215 @@
     <!-- /Yandex.Metrika counter -->
     <style>
         :root {
-            --bg: #0b0f19;
-            --card: #151c2c;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --accent: #e11d48;
-            --green: #10b981;
-            --red: #ef4444;
-            --border: #263147;
+            --bg: #090612;
+            --card: #130e24;
+            --card-hover: #1a1330;
+            --text: #ffffff;
+            --muted: #a59ec2;
+            --pink: #ff0055;
+            --purple: #8b5cf6;
+            --cyan: #00f0ff;
+            --green: #00e676;
+            --red: #ff3b5c;
+            --border: #2a204a;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; }
-        .container { max-width: 1020px; margin: 0 auto; }
-        header { text-align: center; padding: 24px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
-        header h1 { font-size: 1.8rem; margin-bottom: 8px; }
-        header h1 span { color: var(--accent); }
-        header p { color: var(--muted); font-size: 0.95rem; }
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 15% 15%, rgba(255, 0, 85, 0.14), transparent 35%),
+                              radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.14), transparent 40%);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 16px;
+        }
+        .container { max-width: 1060px; margin: 0 auto; }
+
+        /* Шапка в стиле Majestic */
+        header {
+            text-align: center;
+            padding: 28px 16px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .logo-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--pink), var(--purple));
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            box-shadow: 0 0 18px rgba(255, 0, 85, 0.45);
+        }
+        header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #fff 30%, #ff7eb3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        header p { color: var(--muted); font-size: 0.98rem; }
+
+        /* Рекламный блок */
         .ad-slot {
-            background: #111726; border: 1px dashed var(--border); border-radius: 8px;
-            padding: 16px; text-align: center; color: var(--muted); font-size: 0.85rem;
+            background: rgba(19, 14, 36, 0.7);
+            border: 1px dashed #3d2e6b;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
             margin: 20px 0;
         }
-        .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
-        @media (min-width: 768px) { .grid-calc { grid-template-columns: 1fr 1fr; } }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-        .card h2 { font-size: 1.25rem; margin-bottom: 16px; color: #fff; }
-        .form-group { margin-bottom: 14px; }
-        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-        input, select {
-            width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-            background: var(--bg); color: var(--text); font-size: 1rem; outline: none;
+
+        /* Сетка и карточки */
+        .grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 24px; }
+        @media (min-width: 820px) { .grid-calc { grid-template-columns: 1fr 1fr; } }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.2s;
         }
-        input:focus, select:focus { border-color: var(--accent); }
+        .card:hover { border-color: rgba(255, 0, 85, 0.5); }
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Поля ввода */
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #0c0818;
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: var(--pink);
+            box-shadow: 0 0 12px rgba(255, 0, 85, 0.25);
+        }
+
+        /* Блок результатов */
         .result-box {
-            background: var(--bg); border-radius: 8px; padding: 16px; margin-top: 16px;
-            border-left: 4px solid var(--accent);
+            background: linear-gradient(145deg, #0d091a, #17102e);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            border-left: 4px solid var(--pink);
         }
         .result-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; }
-        .result-row:last-child { margin-bottom: 0; font-weight: bold; font-size: 1.15rem; padding-top: 8px; border-top: 1px solid var(--border); }
-        .profit-plus { color: var(--green); }
+        .result-row:last-child {
+            margin-bottom: 0;
+            font-weight: 800;
+            font-size: 1.18rem;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+        .profit-plus { color: var(--green); text-shadow: 0 0 10px rgba(0, 230, 118, 0.3); }
         .profit-minus { color: var(--red); }
+
+        /* Помощник игрока */
+        .assistant-card {
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            background: linear-gradient(180deg, #16102b 0%, #100b20 100%);
+        }
+        .chat-window {
+            background: #090612;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            height: 250px;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .msg {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            line-height: 1.45;
+        }
+        .msg-bot {
+            background: #1d1538;
+            border: 1px solid #332563;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+        .msg-user {
+            background: linear-gradient(90deg, var(--pink), #c026d3);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        .quick-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .tag-btn {
+            background: #1f173b;
+            border: 1px solid #392b6b;
+            color: #e2dcf8;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tag-btn:hover {
+            background: var(--pink);
+            border-color: var(--pink);
+            color: #fff;
+        }
+        .chat-input-row { display: flex; gap: 10px; }
+        .chat-input-row input { flex: 1; }
+        .send-btn {
+            background: linear-gradient(90deg, var(--pink), var(--purple));
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            padding: 0 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .send-btn:hover { opacity: 0.9; }
+        .send-btn:active { transform: scale(0.98); }
+
+        /* Таблица */
         .controls { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
         .controls input { flex: 2; min-width: 200px; }
-        .controls select { flex: 1; min-width: 140px; }
+        .controls select { flex: 1; min-width: 150px; }
         .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
         th, td { padding: 12px; border-bottom: 1px solid var(--border); }
-        th { color: var(--muted); font-weight: 600; }
-        tr:hover { background: rgba(255, 255, 255, 0.03); }
-        .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
-        .liq-high { background: rgba(16, 185, 129, 0.15); color: var(--green); }
-        .liq-mid { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-        .liq-low { background: rgba(239, 68, 68, 0.15); color: var(--red); }
-        .seo-text { margin-top: 24px; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
-        .seo-text h3 { color: var(--text); margin-bottom: 8px; font-size: 1.1rem; }
+        th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.5px; }
+        tr:hover { background: rgba(255, 0, 85, 0.05); }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+        .liq-high { background: rgba(0, 230, 118, 0.15); color: var(--green); }
+        .liq-mid { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+        .liq-low { background: rgba(255, 59, 92, 0.15); color: var(--red); }
+
         footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
     </style>
 </head>
@@ -81,11 +236,30 @@
 
 <div class="container">
     <header>
-        <h1><span>Majestic RP</span> — Калькулятор Перекупа &amp; Свалки</h1>
-        <p>Расчет прибыли на маркетплейсе, цена сдачи транспорта в гос (75%) и база цен GTA 5 RP</p>
+        <div class="logo-badge">MAJESTIC RP • GTA 5 RP</div>
+        <h1>Калькулятор Перекупа &amp; Помощник Игрока</h1>
+        <p>Расчет свалки 75%, маржа маркетплейса, окупаемость бизнесов и база транспорта</p>
     </header>
 
     <div class="ad-slot">Рекламный блок (РСЯ)</div>
+
+    <!-- Интерактивный помощник игрока -->
+    <div class="card assistant-card" style="margin-bottom: 24px;">
+        <h2>🤖 Помощник перекупа Majestic RP</h2>
+        <div class="chat-window" id="chatWindow">
+            <div class="msg msg-bot">Привет! Я помощник по экономике <b>Majestic RP</b>. Спроси меня про свалку авто, комиссию маркетплейса, налоги на бизнес, FT-тюнинг или напиши название машины из базы (например: <i>E60</i> или <i>Q9</i>)!</div>
+        </div>
+        <div class="quick-tags">
+            <button class="tag-btn" onclick="askQuick('Свалка авто (75%)')">💰 Свалка авто (75%)</button>
+            <button class="tag-btn" onclick="askQuick('Схема перекупа')">📈 Схема перекупа</button>
+            <button class="tag-btn" onclick="askQuick('Комиссия и налоги')">🧾 Комиссия и налоги</button>
+            <button class="tag-btn" onclick="askQuick('Старт для новичка')">🚀 Старт для новичка</button>
+        </div>
+        <div class="chat-input-row">
+            <input type="text" id="userQuestion" placeholder="Напишите вопрос или модель авто (например: BMW, G63, свалку)..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">Спросить</button>
+        </div>
+    </div>
 
     <div class="grid grid-calc">
         <div class="card">
@@ -107,7 +281,7 @@
                 <input type="number" id="sellPrice" placeholder="Например: 1850000" oninput="calcCar()">
             </div>
             <div class="form-group">
-                <label>Налог / комиссия сделки (%)</label>
+                <label>Комиссия / налог (%)</label>
                 <input type="number" id="taxPercent" value="0" step="0.5" oninput="calcCar()">
             </div>
 
@@ -121,14 +295,14 @@
                     <span id="totalCost">$ 0</span>
                 </div>
                 <div class="result-row">
-                    <span>Чистая прибыль с перепродажи:</span>
+                    <span>Чистая прибыль:</span>
                     <span id="netProfit">$ 0</span>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <h2>🏢 Окупаемость бизнеса (Majestic RP)</h2>
+            <h2>🏢 Окупаемость бизнеса</h2>
             <div class="form-group">
                 <label>Цена покупки бизнеса ($)</label>
                 <input type="number" id="bizCost" placeholder="Например: 15000000" oninput="calcBiz()">
@@ -138,7 +312,7 @@
                 <input type="number" id="bizIncome" placeholder="Например: 250000" oninput="calcBiz()">
             </div>
             <div class="form-group">
-                <label>Налог и закупка материалов в день ($)</label>
+                <label>Налог и материалы в день ($)</label>
                 <input type="number" id="bizExp" value="25000" oninput="calcBiz()">
             </div>
 
@@ -152,7 +326,7 @@
                     <span id="bizNetMonth">$ 0</span>
                 </div>
                 <div class="result-row">
-                    <span>Полная окупаемость:</span>
+                    <span>Срок окупаемости:</span>
                     <span id="bizPayback">—</span>
                 </div>
             </div>
@@ -162,14 +336,14 @@
     <div class="ad-slot">Нативный блок рекламы (РСЯ)</div>
 
     <div class="card">
-        <h2>📊 Популярный транспорт Majestic RP (Свалка и FT)</h2>
+        <h2>📊 База транспорта Majestic RP (Свалка и FT)</h2>
         <div class="controls">
-            <input type="text" id="searchInput" placeholder="Поиск (например: BMW, Audi, Buffalo, Q9)..." onkeyup="filterTable()">
+            <input type="text" id="searchInput" placeholder="Поиск по названию (BMW, Audi, G63, Buffalo)..." onkeyup="filterTable()">
             <select id="liqFilter" onchange="filterTable()">
                 <option value="all">Любая ликвидность</option>
-                <option value="high">Высокая (быстрый оборот)</option>
+                <option value="high">Высокая (улетает сразу)</option>
                 <option value="mid">Средняя</option>
-                <option value="low">Низкая (на любителя)</option>
+                <option value="low">Низкая (долгая продажа)</option>
             </select>
         </div>
 
@@ -180,9 +354,9 @@
                         <th>Модель</th>
                         <th>Гос. цена</th>
                         <th>Свалка (75%)</th>
-                        <th>Примерная цена FT</th>
+                        <th>Примерный рынок FT</th>
                         <th>Ликвидность</th>
-                        <th>Заметка перекупа</th>
+                        <th>Совет перекупа</th>
                     </tr>
                 </thead>
                 <tbody id="carTableBody"></tbody>
@@ -190,25 +364,24 @@
         </div>
     </div>
 
-    <div class="card seo-text">
-        <h3>Как работает перекуп на маркетплейсе Majestic RP?</h3>
-        <p>На серверах Majestic RP сдача автомобиля на свалку приносит 75% от его государственной стоимости (для транспорта из кейсов и со скидками госцена может быть ниже стандартной). Безопасная стратегия перекупа — выкупать ликвидные модели в состоянии Full Tune (FT) по цене, близкой к цене свалки, и выставлять на маркетплейс с наценкой 10–20%.</p>
-    </div>
-
     <footer>
-        <p>© 2026 Справочник перекупа Majestic RP. Не является официальным ресурсом проекта.</p>
+        <p>© 2026 Справочник игрока Majestic RP. Не является официальным ресурсом проекта.</p>
     </footer>
 </div>
 
 <script>
     const carsData = [
-        { name: "Bravado Sprunk Buffalo", gov: 210000, ft: "$ 160 000 – 210 000", liq: "high", tip: "Отличный старт для новичков, быстро уходит в FT" },
-        { name: "Ubermacht E60 (BMW M5)", gov: 1800000, ft: "$ 1 800 000 – 2 100 000", liq: "high", tip: "Высокий спрос, выгоднее брать готовый FT с рук" },
-        { name: "Obey RS7 (1-е поколение)", gov: 2200000, ft: "$ 2 200 000 – 2 500 000", liq: "high", tip: "Хорошая управляемость и багажник, легко продается" },
-        { name: "Horen Q9 (Audi Q9)", gov: 12000000, ft: "$ 11 500 000 – 13 000 000", liq: "mid", tip: "Тюнинг FT стоит ~$2.65 млн, выгодно брать уже сделанный" },
-        { name: "Blau & Weiss M4 GT3 EVO", gov: 16000000, ft: "$ 15 500 000 – 17 500 000", liq: "mid", tip: "Спорткар премиум-класса, продажа занимает 1-3 дня" },
-        { name: "Wurttem 911 GT3 R 992", gov: 17000000, ft: "$ 16 500 000 – 18 500 000", liq: "mid", tip: "Цена полного FT тюнинга около $3.76 млн" },
-        { name: "Horen Nuvolare (Audi Nuvolari)", gov: 17000000, ft: "$ 16 000 000 – 18 000 000", liq: "low", tip: "Дорогой сегмент, брать строго ниже 80% от госки" }
+        { name: "Bravado Sprunk Buffalo", gov: 210000, ft: "$ 160 000 – 210 000", liq: "high", tip: "Лучший старт для перекупа с малым бюджетом" },
+        { name: "Annis Elegy RH8", gov: 350000, ft: "$ 300 000 – 380 000", liq: "high", tip: "Популярна для дрифта и новичков, быстро уходит" },
+        { name: "Ubermacht E60 (BMW M5)", gov: 1800000, ft: "$ 1 800 000 – 2 100 000", liq: "high", tip: "Стабильный спрос, выгодно брать готовый FT" },
+        { name: "Obey RS7 (1-е поколение)", gov: 2200000, ft: "$ 2 200 000 – 2 550 000", liq: "high", tip: "Отличный баланс скорости и багажника" },
+        { name: "Benefactor E63 W212", gov: 2600000, ft: "$ 2 500 000 – 2 900 000", liq: "high", tip: "Классика маркетплейса, легко перепродать с наценкой" },
+        { name: "Ubermacht M3 G80", gov: 5500000, ft: "$ 5 300 000 – 6 000 000", liq: "high", tip: "Высокая ликвидность в среднем-высоком сегменте" },
+        { name: "Benefactor G63 (Гелик)", gov: 9500000, ft: "$ 9 000 000 – 10 200 000", liq: "high", tip: "Всегда в цене, брать ближе к цене свалки ($7.12 млн)" },
+        { name: "Horen Q9 (Audi Q9)", gov: 12000000, ft: "$ 11 500 000 – 13 000 000", liq: "mid", tip: "Тюнинг FT стоит ~$2.65 млн, выгоднее брать готовый" },
+        { name: "Blau & Weiss M4 GT3 EVO", gov: 16000000, ft: "$ 15 500 000 – 17 500 000", liq: "mid", tip: "Премиум-спорткар, продажа занимает 1-3 дня" },
+        { name: "Wurttem 911 GT3 R 992", gov: 17000000, ft: "$ 16 500 000 – 18 500 000", liq: "mid", tip: "Полный FT тюнинг обходится около $3.76 млн" },
+        { name: "Horen Nuvolare", gov: 17000000, ft: "$ 16 000 000 – 18 000 000", liq: "low", tip: "Редкий спрос, брать строго ниже 80% от госцены" }
     ];
 
     function formatMoney(num) {
@@ -277,7 +450,7 @@
                 '<td>' + formatMoney(scrapVal) + '</td>' +
                 '<td>' + car.ft + '</td>' +
                 '<td>' + liqMap[car.liq] + '</td>' +
-                '<td>' + car.tip + '</td>' +
+                '<td style="color: var(--muted); font-size: 0.85rem;">' + car.tip + '</td>' +
                 '</tr>';
             tbody.innerHTML += row;
         });
@@ -293,6 +466,55 @@
             return matchesName && matchesLiq;
         });
         renderTable(filtered);
+    }
+
+    function getBotReply(text) {
+        const q = text.toLowerCase();
+        const foundCar = carsData.find(c => q.includes(c.name.toLowerCase()) ||
+            c.name.toLowerCase().split(' ').some(word => word.length > 2 && q.includes(word)));
+        if (foundCar) {
+            const scrap = formatMoney(foundCar.gov * 0.75);
+            return 'По модели <b>' + foundCar.name + '</b>:<br>• Гос. цена: <b>' + formatMoney(foundCar.gov) + '</b><br>• Свалка (75%): <b>' + scrap + '</b><br>• Примерный рынок FT: <b>' + foundCar.ft + '</b><br>• Совет: ' + foundCar.tip;
+        }
+        if (q.includes('свалк') || q.includes('гос') || q.includes('75')) {
+            return 'На <b>Majestic RP</b> сдача авто на свалку приносит ровно <b>75% от его государственной стоимости</b> (указана в ПТС / паспорте авто). У машин из кейсов или со скидок госцена может быть ниже обычной — всегда проверяйте цифру в ПТС!';
+        }
+        if (q.includes('перекуп') || q.includes('схем') || q.includes('маркет')) {
+            return '<b>Золотое правило перекупа:</b> выкупайте машины в состоянии Full Tune (FT) по цене, близкой к цене свалки (75–80% от госки). Даже при просадке рынка вы сможете сдать авто на свалку без потерь, а при продаже на маркетплейсе заработаете 10–20% сверху.';
+        }
+        if (q.includes('комис') || q.includes('налог')) {
+            return 'При выставлении лота на <b>маркетплейс</b> взимается плата за размещение объявления (зависит от срока и категории). При прямой продаже через обмен налог минимален, а для бизнеса учитывайте ежедневный налог и материалы.';
+        }
+        if (q.includes('нович') || q.includes('старт') || q.includes('заработ')) {
+            return '<b>Лучший старт на Majestic RP:</b><br>1. Пройдите начальные квесты и получите права.<br>2. Накопите первые $150–250 тыс. на работах (рыбалка, дальнобойщик, шахта).<br>3. Перекупайте ликвидные бюджетные авто (например, <i>Bravado Buffalo</i> или <i>Elegy</i>) в FT-тюнинге на маркетплейсе.';
+        }
+        if (q.includes('фт') || q.includes('ft') || q.includes('тюнинг')) {
+            return '<b>FT (Full Tune)</b> — максимальный технический тюнинг (двигатель, тормоза, коробка, турбо, подвеска). Ставить FT в LSC самому почти всегда дороже, чем купить уже затюнингованную машину с рук.';
+        }
+        return 'Я могу подсказать про <b>свалку авто (75%)</b>, <b>схемы перекупа</b>, <b>комиссию маркетплейса</b>, <b>FT-тюнинг</b> или показать данные по любой машине из таблицы (например, напишите <i>BMW</i>, <i>G63</i> или <i>Buffalo</i>).';
+    }
+
+    function appendMessage(text, isUser) {
+        const win = document.getElementById('chatWindow');
+        const div = document.createElement('div');
+        div.className = 'msg ' + (isUser ? 'msg-user' : 'msg-bot');
+        div.innerHTML = text;
+        win.appendChild(div);
+        win.scrollTop = win.scrollHeight;
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('userQuestion');
+        const text = input.value.trim();
+        if (!text) return;
+        appendMessage(text, true);
+        input.value = '';
+        setTimeout(() => { appendMessage(getBotReply(text), false); }, 250);
+    }
+
+    function askQuick(question) {
+        appendMessage(question, true);
+        setTimeout(() => { appendMessage(getBotReply(question), false); }, 250);
     }
 
     renderTable(carsData);
