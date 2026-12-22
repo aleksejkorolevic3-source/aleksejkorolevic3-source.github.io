@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База цен и Калькулятор Перекупа — Авторынок и Бизнес</title>
+    <meta name="description" content="Актуальные рыночные цены на авто, госс-стоимость, ликвидность и удобный калькулятор прибыли перекупа.">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --green: #10b981;
+            --red: #ef4444;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; }
+        .container { max-width: 960px; margin: 0 auto; }
+        header { text-align: center; padding: 24px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+        header h1 { font-size: 1.75rem; margin-bottom: 8px; }
+        header p { color: var(--muted); font-size: 0.95rem; }
+
+        /* Рекламный блок (заглушка для РСЯ / AdSense) */
+        .ad-slot {
+            background: #162032; border: 1px dashed var(--border); border-radius: 8px;
+            padding: 16px; text-align: center; color: var(--muted); font-size: 0.85rem;
+            margin: 20px 0;
+        }
+
+        /* Карточки и секции */
+        .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+        @media (min-width: 768px) { .grid-calc { grid-template-columns: 1fr 1fr; } }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+        .card h2 { font-size: 1.25rem; margin-bottom: 16px; color: #fff; }
+
+        /* Формы калькулятора */
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+        input, select {
+            width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 1rem; outline: none;
+        }
+        input:focus, select:focus { border-color: var(--accent); }
+
+        /* Результат калькулятора */
+        .result-box {
+            background: var(--bg); border-radius: 8px; padding: 16px; margin-top: 16px;
+            border-left: 4px solid var(--accent);
+        }
+        .result-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; }
+        .result-row:last-child { margin-bottom: 0; font-weight: bold; font-size: 1.15rem; padding-top: 8px; border-top: 1px solid var(--border); }
+        .profit-plus { color: var(--green); }
+        .profit-minus { color: var(--red); }
+
+        /* Таблица цен */
+        .controls { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .controls input { flex: 2; min-width: 200px; }
+        .controls select { flex: 1; min-width: 140px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
+        th, td { padding: 12px; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-weight: 600; }
+        tr:hover { background: rgba(255, 255, 255, 0.03); }
+        .badge {
+            padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;
+        }
+        .liq-high { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+        .liq-mid { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .liq-low { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+        footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>База цен Авторынка & Калькулятор Перекупа</h1>
+        <p>Быстрый расчет чистой прибыли с учетом тюнинга, комиссии и реальной ликвидности</p>
+    </header>
+
+    <!-- Верхний рекламный блок -->
+    <div class="ad-slot">Место для рекламного баннера (РСЯ / AdSense) — 728x90</div>
+
+    <!-- Секция калькуляторов -->
+    <div class="grid grid-calc">
+        <!-- Калькулятор автоперекупа -->
+        <div class="card">
+            <h2>🚗 Калькулятор сделки (Авто)</h2>
+            <div class="form-group">
+                <label>Цена покупки (₽)</label>
+                <input type="number" id="buyPrice" placeholder="Например: 2800000" oninput="calcCar()">
+            </div>
+            <div class="form-group">
+                <label>Вложения в ремонт / тюнинг (₽)</label>
+                <input type="number" id="tunePrice" placeholder="0" value="0" oninput="calcCar()">
+            </div>
+            <div class="form-group">
+                <label>Планируемая цена продажи (₽)</label>
+                <input type="number" id="sellPrice" placeholder="Например: 3100000" oninput="calcCar()">
+            </div>
+            <div class="form-group">
+                <label>Комиссия рынка / биржи (%)</label>
+                <input type="number" id="taxPercent" value="1" step="0.5" oninput="calcCar()">
+            </div>
+
+            <div class="result-box">
+                <div class="result-row">
+                    <span>Общие затраты:</span>
+                    <span id="totalCost">0 ₽</span>
+                </div>
+                <div class="result-row">
+                    <span>Комиссия при продаже:</span>
+                    <span id="taxAmount">0 ₽</span>
+                </div>
+                <div class="result-row">
+                    <span>Чистая прибыль:</span>
+                    <span id="netProfit">0 ₽</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Калькулятор окупаемости бизнеса -->
+        <div class="card">
+            <h2>🏢 Окупаемость бизнеса</h2>
+            <div class="form-group">
+                <label>Стоимость покупки бизнеса (₽)</label>
+                <input type="number" id="bizCost" placeholder="Например: 5000000" oninput="calcBiz()">
+            </div>
+            <div class="form-group">
+                <label>Чистая финка в день (₽)</label>
+                <input type="number" id="bizIncome" placeholder="Например: 85000" oninput="calcBiz()">
+            </div>
+            <div class="form-group">
+                <label>Затраты на продукты / налог в день (₽)</label>
+                <input type="number" id="bizExp" value="5000" oninput="calcBiz()">
+            </div>
+
+            <div class="result-box">
+                <div class="result-row">
+                    <span>Чистыми в сутки:</span>
+                    <span id="bizNetDay">0 ₽</span>
+                </div>
+                <div class="result-row">
+                    <span>Чистыми в месяц (30 дн.):</span>
+                    <span id="bizNetMonth">0 ₽</span>
+                </div>
+                <div class="result-row">
+                    <span>Срок полной окупаемости:</span>
+                    <span id="bizPayback">—</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Средний рекламный блок -->
+    <div class="ad-slot">Место для нативного блока рекламы (между калькулятором и таблицей)</div>
+
+    <!-- Справочник цен -->
+    <div class="card">
+        <h2>📊 База рыночных цен (Пример наполнения)</h2>
+        <div class="controls">
+            <input type="text" id="searchInput" placeholder="Поиск по названию авто..." onkeyup="filterTable()">
+            <select id="liqFilter" onchange="filterTable()">
+                <option value="all">Любая ликвидность</option>
+                <option value="high">Высокая (улетает сразу)</option>
+                <option value="mid">Средняя</option>
+                <option value="low">Низкая (долгая продажа)</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Модель</th>
+                        <th>Госс. цена</th>
+                        <th>Рынок (Сток)</th>
+                        <th>Ликвидность</th>
+                        <th>Совет перекупа</th>
+                    </tr>
+                </thead>
+                <tbody id="carTableBody">
+                    <!-- Данные подгружаются из массива JS ниже -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Справочник игрока. Цены носят ознакомительный характер и обновляются сообществом.</p>
+    </footer>
+</div>
+
+<script>
+    // БАЗА ДАННЫХ АВТО (легко пополнять новыми строками)
+    const carsData = [
+        { name: "VADA 2107", gov: 150000, market: "120 000 – 145 000 ₽", liq: "high", tip: "Брать до 115к, продавать за 135-145к" },
+        { name: "VADA 2105", gov: 130000, market: "100 000 – 125 000 ₽", liq: "high", tip: "Высокий спрос у новичков, быстрый оборот" },
+        { name: "Dream Mark 2", gov: 850000, market: "750 000 – 900 000 ₽", liq: "high", tip: "Хорошо идет в легком тюнинге и дрифт-настройке" },
+        { name: "BMW M5 E60 (i30)", gov: 3400000, market: "3 000 000 – 3 100 000 ₽", liq: "mid", tip: "Выше 3.1кк стоит днями, брать строго до 2.85кк" },
+        { name: "Vela Zodiac", gov: 1200000, market: "550 000 – 650 000 ₽", liq: "low", tip: "Тяжело продать дороже 700к даже с тюнингом" }
+    ];
+
+    function formatMoney(num) {
+        return Math.round(num).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function calcCar() {
+        const buy = parseFloat(document.getElementById('buyPrice').value) || 0;
+        const tune = parseFloat(document.getElementById('tunePrice').value) || 0;
+        const sell = parseFloat(document.getElementById('sellPrice').value) || 0;
+        const taxP = parseFloat(document.getElementById('taxPercent').value) || 0;
+
